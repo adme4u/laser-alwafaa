@@ -136,9 +136,11 @@ async function admin(){
     $('#lg').onclick=go;$('#lp').onkeydown=e=>{if(e.key==='Enter')go()};return;
   }
   await loadProducts();
-  app.innerHTML=`<div class="wrap adm"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><h1 style="color:var(--gold)">لوحة التحكم</h1><button class="btn line sm" id="lo">خروج</button></div>
+  app.innerHTML=`<div class="wrap adm"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><h1 style="color:var(--gold)">لوحة التحكم</h1><button class="btn line sm" id="pw">كلمة المرور</button> <button class="btn line sm" id="lo">خروج</button></div>
   <div class="tabs"><button class="btn sm ${adm.tab==='products'?'':'line'}" data-t="products">المنتجات</button><button class="btn sm ${adm.tab==='orders'?'':'line'}" data-t="orders">الطلبات</button></div><div id="adbody"></div></div>`;
   $('#lo').onclick=()=>{session=null;localStorage.removeItem('lw_sess');admin()};
+  $('#pw').onclick=()=>{const b=$('#adbody');b.innerHTML='<div class="box" style="max-width:420px"><h3 style="color:var(--gold)">تغيير كلمة المرور</h3><label class="f">كلمة المرور الجديدة</label><input id="np" type="password" autocomplete="new-password" placeholder="اكتب كلمة المرور الجديدة"><br><button class="btn" id="nps" style="width:100%">حفظ</button><div id="npr" style="margin-top:10px"></div></div>';
+    $('#nps').onclick=async()=>{try{$('#nps').disabled=true;$('#npr').textContent='';const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:$('#np').value})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'فشل الحفظ');$('#np').value='';$('#npr').textContent='تم تغيير كلمة المرور بنجاح'}catch(e){$('#npr').textContent=e.message;$('#nps').disabled=false}}};
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{adm.tab=b.dataset.t;admin()});
   adm.tab==='products'?adminProducts():adminOrders();
 }
