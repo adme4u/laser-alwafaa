@@ -130,6 +130,7 @@ async function api(path,opt={}){
   const t=await r.text();return t?JSON.parse(t):null;
 }
 async function admin(){
+  if(session)await refresh();
   if(!session||session.email!==ADMIN_EMAIL){
     app.innerHTML=`<div class="wrap"><div class="page adm" style="max-width:420px"><h1>دخول صاحب المتجر</h1><div class="box"><label class="f">البريد الإلكتروني</label><input id="le" type="email" value="${ADMIN_EMAIL}" autocomplete="username"><label class="f">كلمة المرور</label><input id="lp" type="password" autocomplete="current-password"><div id="lerr" style="color:var(--bad);margin-top:8px"></div><br><button class="btn" id="lg" style="width:100%">دخول</button></div></div></div>`;
     const go=async()=>{try{$('#lg').disabled=true;await login($('#le').value.trim(),$('#lp').value);await loadProducts();admin()}catch(e){$('#lerr').textContent=e.message==='Invalid login credentials'?'البريد أو كلمة المرور غلط':e.message;$('#lg').disabled=false}};
