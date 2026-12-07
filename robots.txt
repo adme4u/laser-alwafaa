@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adme4u.github.io/laser-alwafaa/sitemap.xml
