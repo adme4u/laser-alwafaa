@@ -16,10 +16,17 @@ const priceHtml=p=>p==null?'<div class="price ask">السعر عند الاست�
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function headers(auth){const h={apikey:KEY,'Content-Type':'application/json'};if(auth&&session)h.Authorization='Bearer '+session.access_token;return h}
 async function loadProducts(force){
+  const url=SB+'/rest/v1/store_products?select=*&order=sort.asc,created_at.asc';
+  const get=h=>fetch(url,{headers:h}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   try{
-    const r=await fetch(SB+'/rest/v1/store_products?select=*&order=sort.asc,created_at.asc',{headers:headers(!!session)});
-    if(!r.ok)throw new Error(r.status);
-    products=await r.json();loaded=true;
+    let data;
+    try{ data=await get(headers(!!session)); }
+    catch(e){
+      if(!session)throw e;
+      session=null;try{localStorage.removeItem('lw_sess')}catch(_){}
+      data=await get(headers(false));
+    }
+    products=data;loaded=true;
   }catch(e){ if(!loaded){products=window.SEED||[];loaded=true} }
 }
 const visible=()=>products.filter(p=>p.visible!==false);
